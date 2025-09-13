@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recipe Swap — Simple HTML Project</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#ff7a59;--muted:#9aa4b2;--glass: rgba(255,255,255,0.03)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, Arial; background:linear-gradient(180deg,#071025 0%, #041126 100%);color:#e6eef6;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .app{width:100%;max-width:980px}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ffb199);display:flex;align-items:center;justify-content:center;font-weight:700;color:#08202a}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:18px}
+    @media (max-width:880px){.grid{grid-template-columns:1fr}}
+
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    .form-row{display:flex;gap:8px;margin-bottom:8px}
+    input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;font-size:14px}
+    textarea{min-height:80px;resize:vertical}
+    button{cursor:pointer;border:0;padding:10px 14px;border-radius:10px;background:var(--accent);color:#071025;font-weight:600}
+    .muted{color:var(--muted);font-size:13px}
+
+    .recipes-list{display:grid;gap:12px;max-height:520px;overflow:auto;padding-right:6px}
+    .recipe{display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px;background:var(--glass)}
+    .recipe .meta{flex:1}
+    .tags{display:flex;gap:6px;margin-top:6px}
+    .tag{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,0.03);color:var(--muted)}
+
+    .center{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+    .preview{padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));min-height:160px}
+
+    .controls{display:flex;gap:8px;align-items:center;justify-content:space-between}
+    .small{padding:8px 10px;font-size:13px;border-radius:10px;background:#081426;color:var(--muted);border:1px solid rgba(255,255,255,0.02)}
+
+    .empty{color:var(--muted);text-align:center;padding:28px}
+    footer{margin-top:12px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* tiny scrollbar */
+    .recipes-list::-webkit-scrollbar{width:8px}
+    .recipes-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.03);border-radius:8px}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">RS</div>
+      <div>
+        <h1>Recipe Swap</h1>
+        <p class="lead">Add, share and pick a random recipe — small project using only HTML/CSS/JS and localStorage.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- left: main area -->
+      <main class="card">
+        <div class="center">
+          <div class="controls">
+            <div>
+              <strong id="count">0</strong> recipes saved
+            </div>
+            <div>
+              <button id="randomBtn" class="small">Pick random</button>
+              <button id="clearBtn" class="small">Clear all</button>
+            </div>
+          </div>
+
+          <div class="recipes-list" id="recipesList">
+            <div class="empty" id="empty">No recipes yet — add one on the right.</div>
+          </div>
+
+          <div class="preview card" id="preview">
+            <div class="muted">Select a recipe to preview it here.</div>
+          </div>
+        </div>
+      </main>
+
+      <!-- right: form -->
+      <aside class="card">
+        <h3 style="margin-top:0">Add a Recipe</h3>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:10px">Keep it short — title, ingredients, steps. Tags are optional (comma separated).</div>
+
+        <div class="form-row">
+          <input id="title" placeholder="Recipe title (e.g., Mango Smoothie)" />
+        </div>
+        <div class="form-row">
+          <input id="tags" placeholder="Tags (e.g., vegan, quick)" />
+        </div>
+        <div class="form-row">
+          <textarea id="ingredients" placeholder="Ingredients (one per line)"></textarea>
+        </div>
+        <div class="form-row">
+          <textarea id="steps" placeholder="Steps (short numbered steps or paragraphs)"></textarea>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="saveBtn">Save Recipe</button>
+          <button id="demoBtn" class="small">Load Demo</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.02);margin:12px 0"/>
+        <div style="font-size:13px;color:var(--muted)">Small features:
+          <ul style="margin:6px 0 0 18px">
+            <li>Persist recipes in localStorage</li>
+            <li>Pick a random recipe for dinner</li>
+            <li>Share by copying printable card (Press "Print Card")</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      Built with plain HTML/CSS/JS • Try adding a recipe and press <strong>Pick random</strong>.
+    </footer>
+  </div>
+
+  <template id="recipeTemplate">
+    <div class="recipe">
+      <div style="width:56px;height:56px;border-radius:8px;background:linear-gradient(135deg,rgba(255,255,255,0.02),rgba(255,255,255,0.03));display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--muted)">R</div>
+      <div class="meta">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="title" style="font-weight:700"></div>
+            <div class="muted smallline" style="font-size:12px"></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="small viewBtn">View</button>
+            <button class="small deleteBtn">Delete</button>
+          </div>
+        </div>
+        <div class="tags"></div>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    // Simple Recipe Swap app
+    const STORAGE_KEY = 'recipe_swap_v1';
+    let recipes = [];
+
+    // elements
+    const recipesList = document.getElementById('recipesList');
+    const countEl = document.getElementById('count');
+    const empty = document.getElementById('empty');
+    const preview = document.getElementById('preview');
+
+    const titleIn = document.getElementById('title');
+    const tagsIn = document.getElementById('tags');
+    const ingrIn = document.getElementById('ingredients');
+    const stepsIn = document.getElementById('steps');
+
+    const saveBtn = document.getElementById('saveBtn');
+    const demoBtn = document.getElementById('demoBtn');
+    const randomBtn = document.getElementById('randomBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        recipes = raw ? JSON.parse(raw) : [];
+      } catch (e) { recipes = []; }
+      renderList();
+    }
+
+    function saveStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
+      renderList();
+    }
+
+    function renderList() {
+      recipesList.innerHTML = '';
+      if (recipes.length === 0) {
+        recipesList.appendChild(empty);
+        countEl.textContent = '0';
+        preview.innerHTML = '<div class="muted">Select a recipe to preview it here.</div>';
+        return;
+      }
+      countEl.textContent = recipes.length;
+      recipes.forEach((r, idx) => {
+        const tpl = document.getElementById('recipeTemplate');
+        const node = tpl.content.cloneNode(true);
+        node.querySelector('.title').textContent = r.title;
+        node.querySelector('.smallline').textContent = r.tags.join(', ');
+        const tagsWrap = node.querySelector('.tags');
+        r.tags.forEach(t=>{
+          const tEl = document.createElement('span'); tEl.className='tag'; tEl.textContent=t; tagsWrap.appendChild(tEl);
+        });
+        const viewBtn = node.querySelector('.viewBtn');
+        viewBtn.addEventListener('click', ()=> showPreview(r));
+        const delBtn = node.querySelector('.deleteBtn');
+        delBtn.addEventListener('click', ()=>{ if(confirm('Delete recipe: '+r.title+'?')){ recipes.splice(idx,1); saveStorage(); }});
+        recipesList.appendChild(node);
+      });
+    }
+
+    function showPreview(r){
+      preview.innerHTML = `
+        <h3 style="margin:0 0 6px 0">${escapeHtml(r.title)}</h3>
+        <div class="muted">${r.tags.join(', ')}</div>
+        <hr style='border:none;border-top:1px solid rgba(255,255,255,0.03);margin:8px 0'>
+        <strong>Ingredients</strong>
+        <ul>
+          ${r.ingredients.map(i=>`<li>${escapeHtml(i)}</li>`).join('')}
+        </ul>
+        <strong>Steps</strong>
+        <ol>
+          ${r.steps.map(s=>`<li>${escapeHtml(s)}</li>`).join('')}
+        </ol>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button onclick="printCard(${recipes.indexOf(r)})">Print Card</button>
+          <button onclick="copyCard(${recipes.indexOf(r)})" class="small">Copy card HTML</button>
+        </div>
+      `;
+    }
+
+    function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    saveBtn.addEventListener('click', ()=>{
+      const title = titleIn.value.trim();
+      const tags = tagsIn.value.split(',').map(t=>t.trim()).filter(Boolean);
+      const ingredients = ingrIn.value.split('\n').map(s=>s.trim()).filter(Boolean);
+      const steps = stepsIn.value.split('\n').map(s=>s.trim()).filter(Boolean);
+      if(!title){ alert('Give the recipe a title.'); return; }
+      recipes.unshift({title, tags, ingredients, steps});
+      saveStorage();
+      // clear inputs
+      titleIn.value = tagsIn.value = ingrIn.value = stepsIn.value = '';
+    });
+
+    demoBtn.addEventListener('click', ()=>{
+      titleIn.value = 'Quick Mango Smoothie';
+      tagsIn.value = 'vegan,quick,drink';
+      ingrIn.value = '1 cup mango chunks\n1/2 cup milk (or plant milk)\n1 tbsp honey\nIce cubes';
+      stepsIn.value = 'Add all ingredients to blender.\nBlend until smooth.\nServe chilled.';
+    });
+
+    randomBtn.addEventListener('click', ()=>{
+      if(recipes.length===0){ alert('No recipes saved yet.'); return; }
+      const idx = Math.floor(Math.random()*recipes.length);
+      showPreview(recipes[idx]);
+      // tiny fun: highlight the chosen recipe in list if visible
+      const items = recipesList.querySelectorAll('.recipe');
+      items.forEach(it=>it.style.outline='none');
+      if(items[idx]){
+        items[idx].style.outline = '2px solid rgba(255,122,89,0.18)';
+        items[idx].scrollIntoView({behavior:'smooth',block:'center'});
+      }
+    });
+
+    clearBtn.addEventListener('click', ()=>{
+      if(confirm('Clear all recipes? This cannot be undone.')){ recipes=[]; saveStorage(); }
+    });
+
+    // small utility: print a printable card only showing the recipe
+    window.printCard = function(i){
+      const r = recipes[i];
+      if(!r){ alert('Recipe not found'); return; }
+      const w = window.open('', '_blank');
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(r.title)}</title><style>body{font-family:Arial;padding:20px;color:#07202b}h1{color:#ff7a59}ul,ol{line-height:1.5}</style></head><body><h1>${escapeHtml(r.title)}</h1><p style='color:#666'>${r.tags.join(', ')}</p><h3>Ingredients</h3><ul>${r.ingredients.map(i=>'<li>'+escapeHtml(i)+'</li>').join('')}</ul><h3>Steps</h3><ol>${r.steps.map(s=>'<li>'+escapeHtml(s)+'</li>').join('')}</ol><p style='margin-top:20px;color:#999;font-size:12px'>Printed from Recipe Swap</p></body></html>`;
+      w.document.write(html); w.document.close(); w.print();
+    }
+
+    window.copyCard = function(i){
+      const r = recipes[i];
+      if(!r){ alert('Recipe not found'); return; }
+      const html = `<h1>${escapeHtml(r.title)}</h1><p>${r.tags.join(', ')}</p><h3>Ingredients</h3><ul>${r.ingredients.map(i=>'<li>'+escapeHtml(i)+'</li>').join('')}</ul><h3>Steps</h3><ol>${r.steps.map(s=>'<li>'+escapeHtml(s)+'</li>').join('')}</ol>`;
+      navigator.clipboard.writeText(html).then(()=>alert('Card HTML copied to clipboard'))
+        .catch(()=>alert('Copy failed - your browser may block clipboard access'));
+    }
+
+    // load on start
+    load();
+
+    // small accessibility: press Enter in title to focus next field
+    titleIn.addEventListener('keydown', e=>{ if(e.key==='Enter'){ tagsIn.focus(); e.preventDefault(); } });
+  </script>
+</body>
+</html>
